@@ -1,0 +1,17 @@
+{
+  "port": 4170,
+  "host": "127.0.0.1",
+  "dataRoot": "../../bridge-data",
+  "unityHubEditorRoot": "C:\\Program Files\\Unity\\Hub\\Editor",
+  "globalHeavyJobLimit": 1,
+  "diskLimits": {
+    "totalGb": 50,
+    "perOrderGb": 2,
+    "maxActiveWorktreesPerWorkspace": 3,
+    "mediaRetentionDays": 7
+  },
+  "sessionTtlSec": 43200,
+  "defaultStepTimeoutSec": 1200,
+  "defaultOrderTimeoutSec": 7200,
+  "customCli": null
+}

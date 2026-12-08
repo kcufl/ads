@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>AI Dev Story v3.6 — 대시보드 시안 (와이어프레임)</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  :root{--bg:#fbf3ea;--card:#fffaf4;--line:#e4d3bf;--ink:#3b2f25;--sub:#8a7560;--ok:#2e9d62;--run:#2f7fd6;--wait:#e2a516;--bad:#d64545;--hold:#7a6fb5;--rev:#8b5cf6}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Malgun Gothic","Apple SD Gothic Neo",sans-serif;background:var(--bg);color:var(--ink)}
+  button{font:inherit;cursor:pointer;border:1px solid var(--line);background:#fff;border-radius:10px;padding:6px 12px;color:var(--ink)}
+  button:focus-visible,[tabindex]:focus-visible{outline:3px solid #2f7fd6;outline-offset:2px}
+  .top{display:grid;grid-template-columns:260px 1fr auto;gap:12px;align-items:center;padding:8px 16px;background:#e8f3f7;border-bottom:2px solid #9cc4d4}
+  .proj b{display:block}.bar{height:10px;background:#cfe0e8;border-radius:6px;overflow:hidden}.bar i{display:block;height:100%;background:var(--run);width:72%}
+  .stats{display:flex;gap:16px;font-weight:bold}.stats span{white-space:nowrap}
+  .money{font-weight:bold}
+  .demo{padding:6px 16px;background:#fff3d6;border-bottom:1px solid var(--line);font-size:13px}
+  .demo button{margin-right:6px}.demo button[aria-pressed=true]{background:var(--ink);color:#fff}
+  .wrap{display:grid;grid-template-columns:200px minmax(520px,1fr) 320px;gap:12px;padding:12px 16px}
+  .panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px}
+  h3{margin:0 0 8px;font-size:14px}
+  .plist button{display:block;width:100%;text-align:left;margin-bottom:6px}.plist .on{background:#dff3e4;border-color:#9ccfae}
+  /* scene */
+  .scene{position:relative;height:340px;border-radius:12px;border:1px solid var(--line);overflow:hidden;background:
+     repeating-linear-gradient(45deg,#d9b27c 0 22px,#cfa66d 22px 44px)}
+  .wall{position:absolute;left:0;right:0;top:0;height:92px;background:#efe6d8;border-bottom:4px solid #b9a07c}
+  .board{position:absolute;left:16px;top:10px;right:16px;background:#1f2a37;color:#e6fff0;border-radius:8px;padding:8px 12px;font-family:Consolas,monospace;display:grid;grid-template-columns:1fr auto;gap:4px 12px}
+  .board .t{font-weight:bold}.board .g{grid-column:1/3;height:8px;background:#35465a;border-radius:4px;overflow:hidden}.board .g i{display:block;height:100%;background:#3ddc84;width:58%}
+  .desk{position:absolute;width:132px;text-align:center}
+  .desk .d{height:46px;background:#8a5a34;border-radius:6px;border-bottom:6px solid #5e3a1e}
+  .desk .av{font-size:30px;margin-top:-26px;position:relative}
+  .name{display:inline-block;background:#fff;border:1px solid var(--line);border-radius:12px;padding:1px 10px;font-size:12px;font-weight:bold}
+  .badge{display:inline-block;margin-left:4px;font-size:11px;padding:0 6px;border-radius:8px;color:#fff;background:var(--sub)}
+  .b-run{background:var(--run)}.b-ok{background:var(--ok)}.b-wait{background:var(--wait)}.b-bad{background:var(--bad)}.b-hold{background:var(--hold)}
+  .bub{position:absolute;bottom:100%;left:50%;transform:translateX(-50%);background:#fff;border:1px solid #bbb;border-radius:10px;padding:3px 8px;font-size:11px;white-space:nowrap;margin-bottom:2px}
+  .pop{position:absolute;font-size:12px;font-weight:bold;color:#c7791a;animation:fl 2.2s infinite}
+  @keyframes fl{0%{opacity:0;transform:translateY(8px)}30%{opacity:1}100%{opacity:0;transform:translateY(-14px)}}
+  @media (prefers-reduced-motion:reduce){.pop{animation:none;opacity:1}}
+  .pm{position:absolute;right:20px;top:168px}
+  .pmcard{position:absolute;right:-6px;top:-4px;transform:translate(0,-100%);width:236px;background:#fff;border:2px solid var(--wait);border-radius:12px;padding:8px;font-size:12px;display:none;z-index:5}
+  .pmcard button{margin:3px 3px 0 0;padding:3px 8px;font-size:12px}
+  .actions{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+  .flow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:12px}
+  .node{border:2px solid var(--line);border-radius:10px;padding:4px 8px;background:#fff}
+  .n-ok{border-color:var(--ok)}.n-run{border-color:var(--run)}.n-wait{border-color:var(--wait)}.n-bad{border-color:var(--bad)}.n-skip{border-style:dashed;color:var(--sub)}.n-hold{border-color:var(--hold)}.n-rev{border-color:var(--rev)}
+  .card{border:1px solid var(--line);border-radius:10px;padding:8px;margin-bottom:8px;background:#fff;font-size:13px}
+  .chat{height:190px;overflow:auto;background:#f2ecff;border-radius:10px;padding:8px;font-size:12px}
+  textarea{width:100%;height:56px;border:1px solid var(--line);border-radius:10px;padding:6px;font:inherit;margin-top:6px}
+  .cmd{position:sticky;bottom:0;display:flex;gap:10px;align-items:center;padding:8px 16px;background:#e8f3f7;border-top:2px solid #9cc4d4}
+  .cmd .task{flex:1}.cmd .bar i{width:58%}
+  .banner{display:none;margin:8px 0;padding:8px 12px;border-radius:10px;font-size:13px}
+  .banner.show{display:block}.ban-bad{background:#fde8e8;border:1px solid var(--bad)}.ban-hold{background:#ece9fb;border:1px solid var(--hold)}.ban-ok{background:#e1f6e9;border:1px solid var(--ok)}
+  .ref{font-size:11px;color:var(--sub);margin-top:4px}
+  @media (max-width:1100px){.wrap{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header class="top" role="banner">
+  <div class="proj"><b>PROJECT: SuperBot Agent</b><div class="bar" role="progressbar" aria-valuenow="72" aria-valuemin="0" aria-valuemax="100" aria-label="프로젝트 진행률"><i></i></div></div>
+  <div class="stats" aria-label="누적 개발 파라미터 (Phase 4 이후, 시안용 자리 표시)"><span title="기획">💡 82</span><span title="코딩">💻 145</span><span title="창의">⚡ 96</span><span title="안정성">🛡️ 64</span><span>🐞 버그 2</span></div>
+  <div class="money">대기열 2건 · 워크스페이스: 오피스로그 ▾</div>
+</header>
+<div class="demo" role="group" aria-label="시안 상태 전환">시안 상태 전환 :
+  <button data-s="run" aria-pressed="true">진행 중</button>
+  <button data-s="plan">기획 결재 대기</button>
+  <button data-s="final">최종 결재 대기</button>
+  <button data-s="fail">실패</button>
+  <button data-s="hold">보류(ON_HOLD)</button>
+  <button data-s="done">완료</button>
+  <span class="ref">참고: refs/ref1_pixel_office_hud.jpg (HUD·말풍선·하단 명령바), refs/ref2_officelog_dashboard.jpg (프로젝트 목록·이름표·업무 보드·PL 대화)</span>
+</div>
+
+<main class="wrap">
+  <aside class="panel" aria-label="프로젝트">
+    <h3>프로젝트</h3>
+    <div class="plist"><button>🌸 벽산PRM</button><button class="on" aria-current="true">🌿 오피스로그</button><button>+ 프로젝트</button><button>기존 프로젝트 연결</button></div>
+    <h3 style="margin-top:14px">환경 점검</h3>
+    <div style="font-size:12px;line-height:1.7">✅ Unity 6000.x<br>✅ git / ffmpeg<br>✅ Codex · Antigravity<br>⚠️ Grok 로그인 필요</div>
+  </aside>
+
+  <section aria-label="사무실과 업무">
+    <div class="panel">
+      <div class="scene" id="scene" role="img" aria-label="사무실 장면: 직원 책상 4개와 PM 책상, 벽면 진행 전광판">
+        <div class="wall"><div class="board" id="board"><span class="t" id="btitle">AI Dev Office v1.0 — 캐릭터 이동 수정</span><span id="btime">⏱ 02:15</span><div class="g" role="progressbar" aria-label="오더 진행률"><i id="bgauge"></i></div></div></div>
+        <div class="desk" style="left:30px;top:130px"><span class="bub" id="b1">기획서 스펙 작성 중...</span><div class="d"></div><div class="av">👩‍💼</div><span class="name">기획 · Codex</span><span class="badge b-ok" id="s1">완료 ✔</span></div>
+        <div class="desk" style="left:190px;top:170px"><span class="bub" id="b2">코드 구현 중... 34s</span><span class="pop" style="left:90px;top:-10px" id="p2">+12 Code</span><div class="d"></div><div class="av">🧑‍💻</div><span class="name">개발 · Antigravity</span><span class="badge b-run" id="s2">작업 중</span></div>
+        <div class="desk" style="left:350px;top:130px"><span class="bub" id="b3">대기 중</span><div class="d"></div><div class="av">🎨</div><span class="name">디자인 · Grok</span><span class="badge" id="s3">대기</span></div>
+        <div class="desk" style="left:350px;top:236px"><span class="bub" id="b4">Unity 플레이 녹화 대기</span><div class="d"></div><div class="av">🎬</div><span class="name">녹화 · Codex</span><span class="badge" id="s4">대기</span></div>
+        <div class="desk pm"><div class="pmcard" id="pmcard" role="dialog" aria-label="PM 결재"></div><span class="bub" id="bpm">PM: 베타까지 밀어붙이자!</span><div class="d"></div><div class="av">🧑‍💼</div><span class="name">PM</span><span class="badge b-wait" id="spm" style="display:none">결재 대기</span></div>
+      </div>
+      <div class="banner" id="banner" role="status" aria-live="polite"></div>
+      <div class="actions"><button>+ 직원</button><button>설정</button><button>환경 점검</button><button>꾸미기</button><button>오더 이력</button><button>병렬 실행 (개발 전)</button></div>
+    </div>
+
+    <div class="panel" style="margin-top:12px">
+      <h3>업무 보드 · Order Flow Tracker</h3>
+      <div class="flow" id="flow" role="list"></div>
+      <div class="card" style="margin-top:10px"><b>#55 캐릭터 이동 수정</b> · Dev Track · 대기열 #1 · Attempt <span id="att">1</span><br><span class="ref">후보 SHA a1b2c3d · 대상 브랜치 main</span></div>
+      <div class="card"><b>대기 중 오더</b><br>#56 레벨 밸런스 조정 — 대기 순번 #2 · #57 사운드 추가 — 대기 순번 #3</div>
+    </div>
+  </section>
+
+  <aside>
+    <div class="panel"><h3>💬 PM 대화 <button style="float:right;padding:2px 8px">크게 보기</button></h3>
+      <select aria-label="대화 상대" style="width:100%;margin-bottom:6px"><option>기획 · Codex</option><option>개발 · Antigravity</option><option>디자인 · Grok</option></select>
+      <div class="chat" id="chat" aria-live="polite"><b>PM</b> 이동 속도 값을 data 테이블로 빼 주세요.<br><br><b>Codex</b> 확인했습니다. 기획서에 `moveSpeed` 항목을 추가하고 개발 노드에 전달합니다.</div>
+      <textarea aria-label="업무 지시 또는 질문" placeholder="업무 지시 또는 질문..."></textarea>
+      <div style="display:flex;gap:6px;margin-top:6px;align-items:center"><input type="file" aria-label="이미지 첨부" style="flex:1;font-size:11px"><button>Codex에 보내기</button></div>
+    </div>
+    <div class="panel" style="margin-top:12px"><h3>📒 최근 업무일지</h3><div style="font-size:12px;line-height:1.6">22:40 PM 승인 (#54)<br>22:12 QA 통과 (#54)<br>21:50 개발 완료 (#54)</div><button style="margin-top:6px">전체 보기</button></div>
+  </aside>
+</main>
+
+<footer class="cmd" role="contentinfo">
+  <div class="task"><b id="ctask">Task: AI Dev Office v1.0</b> <span id="cact" class="ref">Action: 개발 노드 진행 중</span><div class="bar" aria-hidden="true"><i id="cgauge"></i></div></div>
+  <button>💾 저장/로그</button><button>📋 오더</button><button>🐞 디버그</button><button>☰ 메뉴</button>
+</footer>
+
+<script>
+const flows={
+ run:[['PM 지시','ok'],['기획 Codex 42s','ok'],['PM 결재','ok'],['개발 Anti 34s…','run'],['녹화 Codex','wait0'],['QA','wait0'],['머지','wait0']],
+ plan:[['PM 지시','ok'],['기획 Codex 42s','ok'],['PM 결재(기획)','wait'],['개발','wait0'],['녹화','wait0'],['머지','wait0']],
+ final:[['PM 지시','ok'],['기획','ok'],['개발 1m40s','ok'],['녹화 Codex 58s','ok'],['QA 25s','ok'],['PM 최종 결재','wait'],['머지','wait0']],
+ fail:[['PM 지시','ok'],['기획','ok'],['개발 1m40s','ok'],['녹화 Codex · CAPTURE_TIMEOUT','bad'],['QA','wait0'],['머지','wait0']],
+ hold:[['PM 지시','ok'],['기획','ok'],['PM 결재(기획) · 24h 무응답','hold'],['개발','wait0'],['머지','wait0']],
+ done:[['PM 지시','ok'],['기획','ok'],['개발','ok'],['녹화','ok'],['QA','ok'],['PM 결재','ok'],['머지 완료','ok']]
+};
+const cls={ok:'n-ok',run:'n-run',wait:'n-wait',bad:'n-bad',hold:'n-hold',wait0:'n-skip'};
+const cfg={
+ run:{g:58,t:'02:15',ban:null,pm:null,b2:['코드 구현 중... 34s','작업 중','b-run'],b4:['Unity 플레이 녹화 대기','대기','']},
+ plan:{g:25,t:'01:05',ban:['ban-bad','📋 기획 결재 대기 — PM 책상의 버튼을 눌러 검토하세요. (30분마다 알림)'],pm:'plan',b2:['대기 중','대기',''],b4:['대기','대기','']},
+ final:{g:92,t:'06:40',ban:['ban-bad','🎬 최종 결재 대기 — 녹화 영상과 변경 내역을 확인하세요.'],pm:'final',b2:['완료','완료 ✔','b-ok'],b4:['녹화 완료 play_capture.mp4','완료 ✔','b-ok']},
+ fail:{g:70,t:'05:02',ban:['ban-bad','❌ 녹화 단계 실패 · CAPTURE_TIMEOUT · 플레이어가 20분 안에 결과 파일을 쓰지 않았습니다. [🔁 실패 단계부터 재시도] [📄 로그 보기] [🚫 취소]'],pm:null,b2:['완료','완료 ✔','b-ok'],b4:['녹화 실패','실패','b-bad']},
+ hold:{g:25,t:'24:00',ban:['ban-hold','⏸ 24시간 무응답으로 보류되었습니다. 작업물은 유지됩니다. [▶ 재개]'],pm:null,b2:['대기 중','대기',''],b4:['대기','대기','']},
+ done:{g:100,t:'08:12',ban:['ban-ok','🎉 ORDER COMPLETE! 커밋 a1b2c3d 반영 완료 · 총 소요 08:12'],pm:null,b2:['완료','완료 ✔','b-ok'],b4:['완료','완료 ✔','b-ok']}
+};
+function set(k){
+ const c=cfg[k];
+ document.querySelectorAll('.demo button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.s===k));
+ document.getElementById('flow').innerHTML=flows[k].map((n,i)=>(i?'<span aria-hidden="true">➔</span>':'')+`<span role="listitem" class="node ${cls[n[1]]}">${n[0]}</span>`).join('');
+ bgauge.style.width=cgauge.style.width=c.g+'%'; btime.textContent='⏱ '+c.t;
+ const bn=document.getElementById('banner'); bn.className='banner'+(c.ban?' show '+c.ban[0]:''); bn.textContent=c.ban?c.ban[1]:'';
+ b2.textContent=c.b2[0]; s2.textContent=c.b2[1]; s2.className='badge '+c.b2[2];
+ b4.textContent=c.b4[0]; s4.textContent=c.b4[1]; s4.className='badge '+c.b4[2];
+ const card=document.getElementById('pmcard'); spm.style.display=c.pm?'inline-block':'none';
+ if(c.pm==='plan'){card.style.display='block';card.innerHTML='<b>📋 기획안 결재</b><br>요약: moveSpeed 데이터화<br><button>📋 기획안 검토·결재</button><button>승인</button><button>반려</button>';}
+ else if(c.pm==='final'){card.style.display='block';card.innerHTML='<b>🎬 최종 결재</b> · a1b2c3d<br><button>🎬 영상·결과 결재</button><button>✅ 즉시 승인·커밋</button><button>✏️ 수정 요청</button><button>🚫 반려</button>';}
+ else card.style.display='none';
+}
+document.querySelectorAll('.demo button').forEach(b=>b.onclick=()=>set(b.dataset.s));
+set((location.hash.slice(1) in cfg)?location.hash.slice(1):'run');
+</script>
+</body>
+</html>

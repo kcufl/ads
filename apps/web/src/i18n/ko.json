@@ -1,0 +1,8 @@
+{
+  "appTitle": "AI Dev Story",
+  "gatePlanReview": "기획 결재 대기 — PM 책상의 버튼을 눌러 검토하세요.",
+  "gateFinalReview": "최종 결재 대기 — 녹화 영상과 변경 내역을 확인하세요.",
+  "onHoldBanner": "24시간 무응답으로 보류되었습니다. 작업물은 유지됩니다.",
+  "parallelDisabled": "병렬 실행 (개발 전 · 차후 업데이트 예정)",
+  "orderComplete": "ORDER COMPLETE! 커밋 반영 완료"
+}

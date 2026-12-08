@@ -1,0 +1,12 @@
+node_modules/
+dist/
+.turbo/
+*.log
+bridge-data/
+*.db
+*.db-wal
+*.db-shm
+.env
+.env.local
+.ai-office/
+*.tsbuildinfo
